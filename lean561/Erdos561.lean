@@ -1062,6 +1062,196 @@ theorem thm9_s3_t3_large_star_thresholds (D4 D3 D2 : Nat)
   have hd2 : 9 * (D2 + 1) ≤ D2 * (D2 + 1) := Nat.mul_le_mul_right (D2 + 1) h2
   refine ⟨by omega, by omega, by omega, by omega⟩
 
+/-! ## Section 8: Wave 3 Theorem Suite (Theorems 10–11) -/
+
+/-- Theorem 10 (6-line `r`-Step Lovász Component-Peeling Bound):
+    For any `D >= 1`, `r >= 1`, `c >= 0`, and `k1 < D`:
+    - If `c >= r`: `D * (D + 1 + c) >= D * (D + r + 1)`.
+    - If `c <= r - 1`: `D * (D + 1 + c) + 2 * (r - c) * D - k1 > D * (D + r + 1)`. -/
+theorem thm10_r_step_peeling_bound (D r c k1 : Nat)
+    (_hD : D ≥ 1) (_hr : r ≥ 1) (hk1 : k1 < D) :
+    (c ≥ r → D * (D + 1 + c) ≥ D * (D + r + 1)) ∧
+    (c < r → D * (D + 1 + c) + 2 * (r - c) * D - k1 > D * (D + r + 1)) := by
+  constructor
+  · intro hcr
+    exact Nat.mul_le_mul_left D (by omega)
+  · intro hcr
+    have hmul : D * (D + 1 + c) + 2 * (r - c) * D = D * (D + 1 + 2 * r - c) := by
+      have h1 : 2 * (r - c) * D = D * (2 * (r - c)) := Nat.mul_comm (2 * (r - c)) D
+      rw [h1, ← Nat.mul_add]
+      congr 1
+      omega
+    have hge : D * (D + 1 + 2 * r - c) ≥ D * (D + r + 2) :=
+      Nat.mul_le_mul_left D (by omega)
+    have hstep : D * (D + r + 2) = D * (D + r + 1) + D := Nat.mul_succ D (D + r + 1)
+    omega
+
+/-- Theorem 10 (Even-`D`, `k1 = 0` Sharpening of `r`-Step Peeling):
+    When `k1 = 0` and `c` is even (`c % 2 = 0`), setting `r_even = 2 * ((r + 1) / 2)`:
+    - If `c >= r`: `D * (D + 1 + c) >= D * (D + 1 + r_even)`.
+    - If `c < r`: `D * (D + 1 + c) + 2 * (r - c) * D >= D * (D + 1 + r_even)`. -/
+theorem thm10_even_D_r_step_sharpening (D r c : Nat)
+    (hc_even : c % 2 = 0) :
+    (c ≥ r → D * (D + 1 + c) ≥ D * (D + 1 + 2 * ((r + 1) / 2))) ∧
+    (c < r → D * (D + 1 + c) + 2 * (r - c) * D ≥ D * (D + 1 + 2 * ((r + 1) / 2))) := by
+  constructor
+  · intro hcr
+    exact Nat.mul_le_mul_left D (by omega)
+  · intro hcr
+    have hmul : D * (D + 1 + c) + 2 * (r - c) * D = D * (D + 1 + 2 * r - c) := by
+      have h1 : 2 * (r - c) * D = D * (2 * (r - c)) := Nat.mul_comm (2 * (r - c)) D
+      rw [h1, ← Nat.mul_add]
+      congr 1
+      omega
+    rw [hmul]
+    exact Nat.mul_le_mul_left D (by omega)
+
+/-- Helper: telescoping sum of adjacent differences of a sorted-descending list `F2`. -/
+theorem sumRange_telescoping (F2 : List Nat) (hsort : IsSortedDesc F2) :
+    ∀ n (hn : n < F2.length),
+      sumRange (fun j => F2.getD j 0 - F2.getD (j + 1) 0) n + F2[n]'hn =
+        F2[0]'(by omega) := by
+  intro n
+  induction n with
+  | zero =>
+    intro hn
+    simp [sumRange]
+  | succ m ih =>
+    intro hm
+    simp only [sumRange]
+    have hle : F2[m + 1]'hm ≤ F2[m]'(by omega) := hsort m (m + 1) (by omega) hm (by omega)
+    have hg1 : F2.getD m 0 = F2[m]'(by omega) := by simp [List.getD_eq_getElem?_getD, show m < F2.length by omega]
+    have hg2 : F2.getD (m + 1) 0 = F2[m + 1]'hm := by simp [List.getD_eq_getElem?_getD, hm]
+    have hprev := ih (by omega)
+    omega
+
+/-- Helper: for `k < F1.length`, appending `[1]` to `F1` does not change `diagMax`. -/
+theorem diagMax_append_one_lt (F1 F2 : List Nat) (k : Nat) (hk : k < F1.length) :
+    diagMax (F1 ++ [1]) F2 k = diagMax F1 F2 k := by
+  unfold diagMax
+  apply Nat.le_antisymm
+  · apply diagMaxAux_le_of_forall
+    intro i hi1 hi2 hik
+    have hi1' : i < F1.length := by omega
+    have hget : (F1 ++ [1])[i]'hi1 = F1[i]'hi1' := List.getElem_append_left hi1'
+    have hle := le_diagMaxAux_of_mem (F1 := F1) (F2 := F2) (k := k) (m := F1.length) hi1' hi1' hi2 hik
+    omega
+  · apply diagMaxAux_le_of_forall
+    intro i hi1 hi2 hik
+    have hi1' : i < (F1 ++ [1]).length := by simp; omega
+    have hget : (F1 ++ [1])[i]'hi1' = F1[i]'hi1 := List.getElem_append_left hi1
+    have hle := le_diagMaxAux_of_mem (F1 := F1 ++ [1]) (F2 := F2) (k := k) (m := (F1 ++ [1]).length) hi1' hi1' hi2 hik
+    omega
+
+/-- Helper: for `k = F1.length + j` (`j + 1 < F2.length`) with `F1` non-empty and all entries `>= 1`,
+    `diagMax (F1 ++ [1]) F2 (F1.length + j) <= diagMax F1 F2 (F1.length + j) + (F2[j] - F2[j + 1])`. -/
+theorem diagMax_append_one_mid (F1 F2 : List Nat) (j : Nat)
+    (hF1 : F1.length ≥ 1) (hF1_pos : ∀ i (hi : i < F1.length), F1[i]'hi ≥ 1)
+    (hj : j + 1 < F2.length) :
+    diagMax (F1 ++ [1]) F2 (F1.length + j) ≤
+      diagMax F1 F2 (F1.length + j) + (F2[j]'(by omega) - F2[j + 1]'hj) := by
+  unfold diagMax
+  apply diagMaxAux_le_of_forall
+  intro i hi1 hi2 hik
+  by_cases hilt : i < F1.length
+  · have hget : (F1 ++ [1])[i]'hi1 = F1[i]'hilt := List.getElem_append_left hilt
+    have hle := le_diagMaxAux_of_mem (F1 := F1) (F2 := F2) (k := F1.length + j) (m := F1.length) hilt hilt hi2 hik
+    omega
+  · have hieq : i = F1.length := by simp at hi1; omega
+    have hget : (F1 ++ [1])[i]'hi1 = 1 := by
+      rw [List.getElem_append_right (by omega)]
+      simp [hieq]
+    have hsub : F1.length + j - i = j := by omega
+    have hF2eq : F2[F1.length + j - i]'hi2 = F2[j]'(by omega) := by congr 1
+    -- In `diagMaxAux F1 F2 (F1.length + j)`, the pair `(F1.length - 1, j + 1)` gives `>= F2[j + 1]`
+    have hlast : F1.length - 1 < F1.length := by omega
+    have hidx2 : F1.length + j - (F1.length - 1) = j + 1 := by omega
+    have hhi2' : F1.length + j - (F1.length - 1) < F2.length := by omega
+    have hle := le_diagMaxAux_of_mem (F1 := F1) (F2 := F2) (k := F1.length + j) (m := F1.length)
+      hlast hlast hhi2' (by omega)
+    have hpos := hF1_pos (F1.length - 1) hlast
+    have hF2eq' : F2[F1.length + j - (F1.length - 1)]'hhi2' = F2[j + 1]'hj := by congr 1
+    omega
+
+/-- Helper: final diagonal `k = F1.length + F2.length - 1` of `F1 ++ [1]` vs `F2` equals `F2[F2.length - 1]`. -/
+theorem diagMax_append_one_last (F1 F2 : List Nat) (hF2 : F2.length ≥ 1) :
+    diagMax (F1 ++ [1]) F2 (F1.length + F2.length - 1) ≤ F2[F2.length - 1]'(by omega) := by
+  unfold diagMax
+  apply diagMaxAux_le_of_forall
+  intro i hi1 hi2 hik
+  have hieq : i = F1.length := by simp at hi1; omega
+  have hget : (F1 ++ [1])[i]'hi1 = 1 := by
+    rw [List.getElem_append_right (by omega)]
+    simp [hieq]
+  have hsub : F1.length + F2.length - 1 - i = F2.length - 1 := by omega
+  have hF2eq : F2[F1.length + F2.length - 1 - i]'hi2 = F2[F2.length - 1]'(by omega) := by congr 1
+  omega
+
+/-- Theorem 10 (Universal `K_{1,1}`-Deletion Drop Bound):
+    For ANY non-empty `F1` (entries `>= 1`) and ANY non-empty sorted-descending `F2`,
+    `L (F1 ++ [1]) F2 <= L F1 F2 + F2[0]`. -/
+theorem thm10_K11_deletion_drop_bound (F1 F2 : List Nat)
+    (hF1 : F1.length ≥ 1) (hF1_pos : ∀ i (hi : i < F1.length), F1[i]'hi ≥ 1)
+    (hF2 : F2.length ≥ 1) (hsort2 : IsSortedDesc F2) :
+    L (F1 ++ [1]) F2 ≤ L F1 F2 + F2[0]'(by omega) := by
+  unfold L
+  simp only [List.length_append, List.length_singleton]
+  have hlen1 : F1.length + 1 + F2.length - 1 = (F1.length + (F2.length - 1)) + 1 := by omega
+  have hlen2 : F1.length + F2.length - 1 = F1.length + (F2.length - 1) := by omega
+  rw [hlen1, hlen2]
+  simp only [sumRange]
+  rw [sumRange_split, sumRange_split]
+  have hfirst : sumRange (diagMax (F1 ++ [1]) F2) F1.length = sumRange (diagMax F1 F2) F1.length :=
+    sumRange_congr (fun k hk => diagMax_append_one_lt F1 F2 k hk)
+  have hmid :
+      sumRange (fun j => diagMax (F1 ++ [1]) F2 (F1.length + j)) (F2.length - 1) ≤
+      sumRange (fun j => diagMax F1 F2 (F1.length + j)) (F2.length - 1) +
+      sumRange (fun j => F2.getD j 0 - F2.getD (j + 1) 0) (F2.length - 1) := by
+    have hstep :
+        ∀ m (hm : m ≤ F2.length - 1),
+          sumRange (fun j => diagMax (F1 ++ [1]) F2 (F1.length + j)) m ≤
+          sumRange (fun j => diagMax F1 F2 (F1.length + j)) m +
+          sumRange (fun j => F2.getD j 0 - F2.getD (j + 1) 0) m := by
+      intro m
+      induction m with
+      | zero => intro _; simp [sumRange]
+      | succ k ih =>
+        intro hk
+        simp only [sumRange]
+        have hprev := ih (by omega)
+        have hcur := diagMax_append_one_mid F1 F2 k hF1 hF1_pos (by omega)
+        have hg1 : F2.getD k 0 = F2[k]'(by omega) := by
+          simp [List.getD_eq_getElem?_getD, show k < F2.length by omega]
+        have hg2 : F2.getD (k + 1) 0 = F2[k + 1]'(by omega) := by
+          simp [List.getD_eq_getElem?_getD, show k + 1 < F2.length by omega]
+        omega
+    exact hstep (F2.length - 1) (Nat.le_refl _)
+  have hlast_eq : F1.length + (F2.length - 1) = F1.length + F2.length - 1 := by omega
+  have hlast : diagMax (F1 ++ [1]) F2 (F1.length + (F2.length - 1)) ≤ F2[F2.length - 1]'(by omega) := by
+    rw [hlast_eq]
+    exact diagMax_append_one_last F1 F2 hF2
+  have htele := sumRange_telescoping F2 hsort2 (F2.length - 1) (by omega)
+  omega
+
+/-- Theorem 11 (`s = t = 4` Analytical `m1 >= 13` Infinity Bounds):
+    Certifies the exact analytical thresholds reducing all `s = t = 4` pairs (`n4 = m4 = 1`)
+    to `max(n1, m1) <= 12`:
+    - `k = 5`: `2 * (3 * D5 + 4) <= D5 * (D5 + 1)` for `D5 >= 7`;
+    - `k = 4`: `2 * (4 * D4 + 5) <= D4 * (D4 + 1)` for `D4 >= 9`;
+    - `k = 3`: `2 * (5 * D3 + 6) <= D3 * (D3 + 1)` for `D3 >= 11`;
+    - `k = 2`: `2 * (6 * D2 + 7) <= D2 * (D2 + 1)` for `D2 >= 13`. -/
+theorem thm11_s4_t4_infinity_bounds (D5 D4 D3 D2 : Nat)
+    (h5 : D5 ≥ 7) (h4 : D4 ≥ 9) (h3 : D3 ≥ 11) (h2 : D2 ≥ 13) :
+    2 * (3 * D5 + 4) ≤ D5 * (D5 + 1) ∧
+    2 * (4 * D4 + 5) ≤ D4 * (D4 + 1) ∧
+    2 * (5 * D3 + 6) ≤ D3 * (D3 + 1) ∧
+    2 * (6 * D2 + 7) ≤ D2 * (D2 + 1) := by
+  have hd5 : 7 * (D5 + 1) ≤ D5 * (D5 + 1) := Nat.mul_le_mul_right (D5 + 1) h5
+  have hd4 : 9 * (D4 + 1) ≤ D4 * (D4 + 1) := Nat.mul_le_mul_right (D4 + 1) h4
+  have hd3 : 11 * (D3 + 1) ≤ D3 * (D3 + 1) := Nat.mul_le_mul_right (D3 + 1) h3
+  have hd2 : 13 * (D2 + 1) ≤ D2 * (D2 + 1) := Nat.mul_le_mul_right (D2 + 1) h2
+  refine ⟨by omega, by omega, by omega, by omega⟩
+
 end Erdos561
 
 #print axioms Erdos561.peeling_pigeonhole
@@ -1091,3 +1281,7 @@ end Erdos561
 #print axioms Erdos561.thm8_L_formula
 #print axioms Erdos561.thm8_subcase3c_matching_bound
 #print axioms Erdos561.thm9_s3_t3_large_star_thresholds
+#print axioms Erdos561.thm10_r_step_peeling_bound
+#print axioms Erdos561.thm10_even_D_r_step_sharpening
+#print axioms Erdos561.thm10_K11_deletion_drop_bound
+#print axioms Erdos561.thm11_s4_t4_infinity_bounds

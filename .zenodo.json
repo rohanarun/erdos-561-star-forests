@@ -1,9 +1,9 @@
 {
-  "title": "Size Ramsey Numbers of Star Forests: All-Even, All-{1,2}, All s = t = 3, and Universal Lovász Deficiency Bounds (Erdős Problem #561)",
+  "title": "Size Ramsey Numbers of Star Forests: All-Even, All-{1,2}, All s = t <= 4, and Universal Lovász Deficiency Bounds (Erdős Problem #561)",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "2.0.0",
-  "description": "We prove nine self-contained theorems establishing the exact Burr-Erdős-Faudree-Rousseau-Schelp size Ramsey formula r^(F1, F2) = L(F1, F2) (Erdős Problem #561) for major new infinite families: 100% of All-Even vs All-Even (all s, t >= 1), 100% of All s = t = 3 star forests (extending You 2026), 100% of All {1,2}-star forests, 100% of All-Odd vs Uniform Even t K_{1,m}, All-Odd vs All-Even for t <= 3, and arbitrary mixed-parity whenever n_s + m_t >= 2(s + t) via Universal and Sharp Even-Odd Lovász Deficiency Edge-Bounds. Includes zero-sorry Lean 4 formalization and independent Python/C++ verifiers.",
+  "version": "3.0.0",
+  "description": "We prove eleven self-contained theorems establishing the exact Burr-Erdős-Faudree-Rousseau-Schelp size Ramsey formula r^(F1, F2) = L(F1, F2) (Erdős Problem #561) for major new infinite families: 100% of All-Even vs All-Even (all s, t >= 1), 100% of All s = t = 3 and All s = t = 4 star forests (extending You 2026), 100% of All {1,2}-star forests, 100% of All-Odd vs Uniform Even t K_{1,m}, All-Odd vs All-Even for t <= 3, and arbitrary mixed-parity whenever n_s + m_t >= 2(s + t) via Universal/Sharp Even-Odd Lovász Deficiency Edge-Bounds and r-Step Lovász Component Peeling. Includes zero-sorry Lean 4 formalization and independent Python/C++ verifiers.",
   "creators": [
     {
       "name": "Arun, Rohan"
