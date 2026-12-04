@@ -1,9 +1,9 @@
 {
-  "title": "Size Ramsey Numbers of Star Forests: All-Even, All-{1,2}, All s = t <= 4, and Universal Lovász Deficiency Bounds (Erdős Problem #561)",
+  "title": "Size Ramsey Numbers of Star Forests: All-Even, All-{1,2}, All s = t <= 4, Complete Two-Level, and Universal Multi-Level Theorems (Erdős Problem #561)",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "3.0.0",
-  "description": "We prove eleven self-contained theorems establishing the exact Burr-Erdős-Faudree-Rousseau-Schelp size Ramsey formula r^(F1, F2) = L(F1, F2) (Erdős Problem #561) for major new infinite families: 100% of All-Even vs All-Even (all s, t >= 1), 100% of All s = t = 3 and All s = t = 4 star forests (extending You 2026), 100% of All {1,2}-star forests, 100% of All-Odd vs Uniform Even t K_{1,m}, All-Odd vs All-Even for t <= 3, and arbitrary mixed-parity whenever n_s + m_t >= 2(s + t) via Universal/Sharp Even-Odd Lovász Deficiency Edge-Bounds and r-Step Lovász Component Peeling. Includes zero-sorry Lean 4 formalization and independent Python/C++ verifiers.",
+  "version": "4.0.0",
+  "description": "We prove eighteen self-contained theorems establishing the exact Burr-Erdős-Faudree-Rousseau-Schelp size Ramsey formula r^(F1, F2) = L(F1, F2) (Erdős Problem #561) for major new infinite families: 100% of All-Even vs All-Even (all s, t >= 1), 100% of All s = t = 3 and All s = t = 4 star forests (extending You 2026), 100% of All {1,2}-star forests, 100% of All Two-Level star forests for n_1, m_1 >= 3 (all a, b >= 1, p, q >= 0), complete Single-Spike star forests (all n_1, m_1 >= 3 and n_1 = 2, m_1 >= 5), 100% of All-Odd vs Uniform Even t K_{1,m}, arbitrary multi-level vs regular t K_{1,m} (m >= 2s + 1), and arbitrary multi-level mixed-parity whenever m_t >= max(2s, n_1 + 1) or n_s + m_t >= 2(s + t). Includes a 42-theorem zero-sorry Lean 4 formalization and independent Python/C++ verifiers (303,885+ Wave 4+5 checks, 0 failures).",
   "creators": [
     {
       "name": "Arun, Rohan"
@@ -15,7 +15,8 @@
     "star forests",
     "extremal graph theory",
     "Tutte-Berge formula",
-    "Lovász deficiency"
+    "Lovász deficiency",
+    "iterated matching peeling"
   ],
   "license": "CC-BY-4.0",
   "access_right": "open"

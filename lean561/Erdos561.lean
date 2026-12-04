@@ -1252,6 +1252,304 @@ theorem thm11_s4_t4_infinity_bounds (D5 D4 D3 D2 : Nat)
   have hd2 : 13 * (D2 + 1) ≤ D2 * (D2 + 1) := Nat.mul_le_mul_right (D2 + 1) h2
   refine ⟨by omega, by omega, by omega, by omega⟩
 
+/-! ## Section 12: Wave 4+5 Theorems (Theorems 12–18) -/
+
+/-- Theorem 12a (Iterated Matching Peeling):
+    If `M 0 ≥ M 1 ≥ ... ≥ M (a - 1) ≥ nuB` with `a ≥ 1`, then
+    `∑_{k < a} M k ≥ M 0 + (a - 1) * nuB` and `∑_{k < a} M k ≥ a * nuB`. -/
+theorem thm12_iterated_matching_peeling_bound (M : Nat → Nat) (a nuB : Nat)
+    (ha : a ≥ 1) (hge : ∀ k, k < a → nuB ≤ M k) :
+    M 0 + (a - 1) * nuB ≤ sumRange M a ∧ a * nuB ≤ sumRange M a := by
+  have htail : ∀ n, n ≤ a → n ≥ 1 → M 0 + (n - 1) * nuB ≤ sumRange M n := by
+    intro n
+    induction n with
+    | zero => intro _ h0; omega
+    | succ m ih =>
+      intro hm _
+      cases m with
+      | zero =>
+        simp [sumRange]
+      | succ m' =>
+        have hprev := ih (by omega) (by omega)
+        have hcur : nuB ≤ M (m' + 1) := hge (m' + 1) (by omega)
+        have hstep : sumRange M (m' + 2) = sumRange M (m' + 1) + M (m' + 1) := rfl
+        have hmul : (m' + 1) * nuB = m' * nuB + nuB := Nat.succ_mul m' nuB
+        have hsub1 : m' + 1 - 1 = m' := by omega
+        have hsub2 : m' + 2 - 1 = m' + 1 := by omega
+        rw [hstep, hsub2, hmul]
+        rw [hsub1] at hprev
+        omega
+  have h1 := htail a (Nat.le_refl a) ha
+  have h0 : nuB ≤ M 0 := hge 0 (by omega)
+  have hmul2 : a * nuB = (a - 1) * nuB + nuB := by
+    cases a with
+    | zero => omega
+    | succ m => simp [Nat.succ_mul]
+  exact ⟨h1, by omega⟩
+
+/-- Theorem 12b (Dual-Conjugate Iterated Matching Peeling Sum Bound):
+    If `M r ≥ max (c2 r) (b1 r)` for all `r < n1`, then
+    `∑_{r < n1} M r ≥ ∑_{r < n1} max (c2 r) (b1 r)`. -/
+theorem thm12_dual_conjugate_sum_bound (M c2 b1 : Nat → Nat) (n1 : Nat)
+    (h1 : ∀ r, r < n1 → c2 r ≤ M r) (h2 : ∀ r, r < n1 → b1 r ≤ M r) :
+    sumRange (fun r => max (c2 r) (b1 r)) n1 ≤ sumRange M n1 := by
+  induction n1 with
+  | zero => simp [sumRange]
+  | succ m ih =>
+    simp only [sumRange]
+    have hprev := ih (fun r hr => h1 r (by omega)) (fun r hr => h2 r (by omega))
+    have hc := h1 m (Nat.lt_succ_self m)
+    have hb := h2 m (Nat.lt_succ_self m)
+    have hmax : max (c2 m) (b1 m) ≤ M m := Nat.max_le.mpr ⟨hc, hb⟩
+    omega
+
+/-- Theorem 13 (Universal Kőnig Vertex-Cover Bound):
+    If `eH = r + mB + eRem`, `tauH ≤ tau0 + eRem`, and `tau0 ≤ r`, then `eH ≥ tauH + mB`.
+    In particular, if `tauH ≥ t + s - 1` and `mB ≥ t + 1`, then `eH ≥ 2 * t + s`. -/
+theorem thm13_konig_vertex_cover_bound (eH r mB eRem tauH tau0 s t : Nat)
+    (he : eH = r + mB + eRem) (htau : tauH ≤ tau0 + eRem) (hkonig : tau0 ≤ r) :
+    tauH + mB ≤ eH ∧ (t + s - 1 ≤ tauH → t + 1 ≤ mB → 2 * t + s ≤ eH) := by
+  refine ⟨by omega, fun h1 h2 => by omega⟩
+
+/-- Theorem 14 (Single-Spike Exact Closure Arithmetic for ALL `3 ≤ n1 ≤ m1`, `s ≥ 3`):
+    Certifies the Lovász surplus (`2 * n1 - 5 ≥ n1 - 1` for `n1 ≥ 4`) and the exact
+    equalities to `L((n1, 1^{s-1}), (m1, 1^{t-1}))` in both `s > t` and `s ≤ t`. -/
+theorem thm14_single_spike_all_ge3_exact (n1 m1 s t : Nat)
+    (hn1 : n1 ≥ 3) (hm1 : m1 ≥ n1) (hs : s ≥ 3) (ht : t ≥ 1) :
+    (n1 ≥ 4 → 2 * n1 - 5 ≥ n1 - 1) ∧
+    (s > t → (m1 * (s - 1) + (n1 - 1)) + (m1 + t - 1) = s * m1 + t + n1 - 2) ∧
+    (s ≤ t → (m1 * (s - 1) + (n1 - 1)) + (t + (n1 - 2) * (t - s + 1)) +
+              ((t - s + 1) + (m1 - n1)) = n1 * t + (m1 - n1 + 1) * s + n1 - 2) := by
+  refine ⟨fun h4 => by omega, fun hgt => ?_, fun hle => ?_⟩
+  · have hmul : s * m1 = m1 * (s - 1) + m1 := by
+      cases s with
+      | zero => omega
+      | succ s' => simp [Nat.succ_mul, Nat.mul_comm]
+    omega
+  · obtain ⟨u, rfl⟩ := Nat.exists_eq_add_of_le hn1
+    obtain ⟨v, rfl⟩ := Nat.exists_eq_add_of_le hm1
+    obtain ⟨w, rfl⟩ := Nat.exists_eq_add_of_le hs
+    obtain ⟨z, rfl⟩ := Nat.exists_eq_add_of_le hle
+    have h1 : 3 + u - 1 = 2 + u := by omega
+    have h2 : 3 + u - 2 = 1 + u := by omega
+    have h3 : 3 + w - 1 = 2 + w := by omega
+    have h4 : 3 + w + z - (3 + w) = z := by omega
+    have h5 : 3 + u + v - (3 + u) = v := by omega
+    have h6 : (3 + u) * (3 + w + z) + (v + 1) * (3 + w) + (3 + u) - 2 =
+              (3 + u) * (3 + w + z) + (v + 1) * (3 + w) + (1 + u) := by omega
+    rw [h1, h2, h3, h4, h5, h6]
+    grind
+
+/-- Theorem 15a (Two-Level Regime 1 Exact Closure Arithmetic for ALL `3 ≤ n1 < m1`):
+    Certifies the exact identity to `L((n1^a, 1^p), (m1^b, 1^q))` for both `p ≥ q` and `p < q`. -/
+theorem thm15_two_level_regime1_exact (n1 m1 a b p q : Nat)
+    (hn1 : n1 ≥ 3) (hm1 : m1 > n1) (ha : a ≥ 1) (hb : b ≥ 1) :
+    let D := n1 + m1 - 2
+    (p ≥ q → (m1 * (a + p - 1) + (a + b - 1) * (n1 - 1)) + (b * m1 + q) =
+              (a + b - 1) * (D + 1) + p * m1 + q) ∧
+    (p < q → (m1 * (a + p - 1) + (a + b - 1) * (n1 - 1)) +
+              ((b + q) + (n1 - 2) * (b + q - p)) +
+              ((b + q - p) + b * (m1 - n1)) =
+              (a + b - 1) * (D + 1) + p * m1 + (q - p) * n1 + p) := by
+  dsimp only
+  obtain ⟨u, rfl⟩ := Nat.exists_eq_add_of_le hn1
+  obtain ⟨v, rfl⟩ := Nat.exists_eq_add_of_le (show 3 + u ≤ m1 by omega)
+  obtain ⟨a', rfl⟩ := Nat.exists_eq_add_of_le ha
+  obtain ⟨b', rfl⟩ := Nat.exists_eq_add_of_le hb
+  have hD : 3 + u + (3 + u + v) - 2 + 1 = 5 + 2 * u + v := by omega
+  have h1 : 1 + a' + p - 1 = a' + p := by omega
+  have h2 : 1 + a' + (1 + b') - 1 = 1 + a' + b' := by omega
+  have h3 : 3 + u - 1 = 2 + u := by omega
+  have h4 : 3 + u - 2 = 1 + u := by omega
+  have h5 : 3 + u + v - (3 + u) = v := by omega
+  rw [hD, h1, h2, h3, h4, h5]
+  refine ⟨fun _ => by grind, fun hlt => ?_⟩
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le (show p ≤ q by omega)
+  have h6 : 1 + b' + (p + d) - p = 1 + b' + d := by omega
+  have h7 : p + d - p = d := by omega
+  rw [h6, h7]
+  grind
+
+/-- Theorem 15b (Two-Level Regime 2 Sharp Weighted-Excess Bound for ALL `3 ≤ n1 < m1`):
+    Certifies `(a - 1) * (D + 1) + p * m1 < 2 * (a + b - 1) * (D + 1)` for all
+    `p ≤ a + 2 * b - 2`, and `4 * (D + 1) ≤ (m1 - 2) * (D + 1)` for `m1 ≥ 6`. -/
+theorem thm15_two_level_regime2_excess (n1 m1 a b p : Nat)
+    (hn1 : n1 ≥ 3) (hm1 : m1 > n1) (ha : a ≥ 1) (hb : b ≥ 1) (hp : p ≤ a + 2 * b - 2) :
+    let D := n1 + m1 - 2
+    (a - 1) * (D + 1) + p * m1 < 2 * (a + b - 1) * (D + 1) ∧
+    (m1 ≥ 6 → 4 * (D + 1) ≤ (m1 - 2) * (D + 1)) := by
+  dsimp only
+  have hD : n1 + m1 - 2 + 1 = n1 + m1 - 1 := by omega
+  rw [hD]
+  have hlt_m : m1 < n1 + m1 - 1 := by omega
+  have h1 : p * m1 ≤ (a + 2 * b - 2) * m1 := Nat.mul_le_mul_right m1 hp
+  have h2 : (a + 2 * b - 2) * m1 < (a + 2 * b - 2) * (n1 + m1 - 1) := by
+    have hpos : a + 2 * b - 2 ≥ 1 := by omega
+    exact Nat.mul_lt_mul_of_pos_left hlt_m hpos
+  refine ⟨?_, fun h6 => Nat.mul_le_mul_right (n1 + m1 - 1) (show 4 ≤ m1 - 2 by omega)⟩
+  have h3 : (a - 1) * (n1 + m1 - 1) + (a + 2 * b - 2) * (n1 + m1 - 1) ≤
+            2 * (a + b - 1) * (n1 + m1 - 1) := by
+    have hsum : (a - 1) + (a + 2 * b - 2) ≤ 2 * (a + b - 1) := by omega
+    rw [← Nat.add_mul]
+    exact Nat.mul_le_mul_right (n1 + m1 - 1) hsum
+  omega
+
+/-- Theorem 15c (Equal-Head Two-Level Patches — All 3 Verified `#435` Inequalities):
+    1. Common remainder drop (`N ≥ 4, rN * (N + 1) ≤ m1, m1 ≥ 2 * N - 1`):
+       `2 * rN * (2 * N - 1) + (m1 - 1 - 2 * rN) * N < 2 * (N - 1) * m1`.
+    2. `N ≥ 6` quadratic threshold: `N * N + 2 > 5 * N`.
+    3. `N = 4, q' = 0, a' + b' ≥ 4` multi-component bound:
+       `43 * m1 + 25 * m2 < 10 * (3 * m1 + 6 * m2)` for `m2 ≥ m1 ≥ 7`. -/
+theorem thm15_equal_head_two_level_patches (N rN m1 m2 : Nat)
+    (hN : N ≥ 4) (hr : rN * (N + 1) ≤ m1) (hm1 : m1 ≥ 2 * N - 1) (hm2 : m2 ≥ m1) :
+    2 * rN * (2 * N - 1) + (m1 - 1 - 2 * rN) * N < 2 * (N - 1) * m1 ∧
+    (N ≥ 6 → 5 * N < N * N + 2) ∧
+    (m1 ≥ 7 → 43 * m1 + 25 * m2 < 10 * (3 * m1 + 6 * m2)) := by
+  have h2r : 2 * rN ≤ m1 - 1 := by
+    have h5r : 5 * rN ≤ rN * (N + 1) := by
+      have := Nat.mul_le_mul_left rN (show 5 ≤ N + 1 by omega)
+      omega
+    omega
+  have hstep1 : 2 * rN * (2 * N - 1) + (m1 - 1 - 2 * rN) * N < 2 * (N - 1) * m1 := by
+    have hmul : 2 * rN * (N - 1) * (N + 1) ≤ 2 * (N - 1) * m1 := by
+      have h0 := Nat.mul_le_mul_left (2 * (N - 1)) hr
+      have hl : 2 * rN * (N - 1) * (N + 1) = 2 * (N - 1) * (rN * (N + 1)) := by grind
+      omega
+    have hquad : 2 * (N - 1) ≤ (N - 2) * (N + 1) := by
+      have h4 : 4 * (N - 2) ≤ (N - 2) * (N + 1) := by
+        have := Nat.mul_le_mul_left (N - 2) (show 4 ≤ N + 1 by omega)
+        omega
+      omega
+    have hmul2 : 2 * (N - 1) * m1 ≤ (N - 2) * (N + 1) * m1 := Nat.mul_le_mul_right m1 hquad
+    have hcomb : 2 * rN * (N - 1) * (N + 1) ≤ (N - 2) * m1 * (N + 1) := by
+      have hr2 : (N - 2) * (N + 1) * m1 = (N - 2) * m1 * (N + 1) := by grind
+      omega
+    have hdiv : 2 * rN * (N - 1) ≤ (N - 2) * m1 :=
+      Nat.le_of_mul_le_mul_right hcomb (by omega : 0 < N + 1)
+    obtain ⟨u, rfl⟩ := Nat.exists_eq_add_of_le hN
+    obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le h2r
+    have hm1_eq : m1 = 2 * rN + k + 1 := by omega
+    have hsub1 : 4 + u - 1 = 3 + u := by omega
+    have hsub2 : 4 + u - 2 = 2 + u := by omega
+    have hsub3 : 2 * (4 + u) - 1 = 7 + 2 * u := by omega
+    have hsub4 : m1 - 1 - 2 * rN = k := by omega
+    rw [hsub1, hsub2] at hdiv
+    rw [hsub3, hsub4, hsub1, hm1_eq]
+    rw [hm1_eq] at hdiv
+    have hlin : 2 * rN * (7 + 2 * u) + k * (4 + u) + (k * (2 + u) + (2 + u)) + (4 + u) =
+                2 * (3 + u) * (2 * rN + k + 1) + 2 * rN := by grind
+    have hdiv' : 2 * rN * (2 + u) + 2 * rN ≤ 2 * rN * (2 + u) + (k * (2 + u) + (2 + u)) := by
+      have hL : 2 * rN * (3 + u) = 2 * rN * (2 + u) + 2 * rN := by grind
+      have hR : (2 + u) * (2 * rN + k + 1) = 2 * rN * (2 + u) + (k * (2 + u) + (2 + u)) := by grind
+      omega
+    omega
+  refine ⟨hstep1, fun h6 => ?_, fun h7 => by omega⟩
+  · have := Nat.mul_le_mul_right N h6
+    omega
+
+/-- Theorem 16 (Quadratic-Range Weighted-Excess & Full Vertex+Boundary Budget):
+    1. For all `ni ≥ 2, mr ≥ 1`, `2 * (ni + mr - 1) ≤ ni * (mr + 1)` (full `F2[pB:]` budget).
+    2. For all `mj ≥ 3`, `2 ≤ ni ≤ (mj - 2) * (mj - 1) + 1`, `α = min (ni - 1) (mj - 1)`,
+       and `D = ni + mj - 2`: `(ni - 1) * D ≤ (mj - 2) * α * (D + 1)`. -/
+theorem thm16_quadratic_range_weighted_excess (ni mj mr : Nat)
+    (hni : ni ≥ 2) (hmj : mj ≥ 3) (hmr : mr ≥ 1)
+    (hquad : ni ≤ (mj - 2) * (mj - 1) + 1) :
+    let α := min (ni - 1) (mj - 1)
+    let D := ni + mj - 2
+    2 * (ni + mr - 1) ≤ ni * (mr + 1) ∧
+    (ni - 1) * D ≤ (mj - 2) * α * (D + 1) := by
+  dsimp only
+  have hD : ni + mj - 2 + 1 = ni + mj - 1 := by omega
+  rw [hD]
+  refine ⟨?_, ?_⟩
+  · obtain ⟨u, rfl⟩ := Nat.exists_eq_add_of_le hni
+    obtain ⟨v, rfl⟩ := Nat.exists_eq_add_of_le hmr
+    have hsub : 2 + u + (1 + v) - 1 = 2 + u + v := by omega
+    rw [hsub]
+    have hid : 2 * (2 + u + v) + u * v = (2 + u) * (1 + v + 1) := by grind
+    omega
+  · by_cases hle : ni ≤ mj
+    · have hα : min (ni - 1) (mj - 1) = ni - 1 := Nat.min_eq_left (by omega)
+      rw [hα]
+      have h1 : (ni - 1) * (ni + mj - 2) ≤ (ni - 1) * (ni + mj - 1) :=
+        Nat.mul_le_mul_left (ni - 1) (by omega)
+      have h2 : 1 * (ni - 1) * (ni + mj - 1) ≤ (mj - 2) * (ni - 1) * (ni + mj - 1) :=
+        Nat.mul_le_mul_right (ni + mj - 1) (Nat.mul_le_mul_right (ni - 1) (by omega))
+      simp only [Nat.one_mul] at h2
+      omega
+    · have hα : min (ni - 1) (mj - 1) = mj - 1 := Nat.min_eq_right (by omega)
+      rw [hα]
+      have h1 : (ni - 1) * (ni + mj - 2) ≤ (mj - 2) * (mj - 1) * (ni + mj - 2) :=
+        Nat.mul_le_mul_right (ni + mj - 2) (by omega)
+      have h2 : (mj - 2) * (mj - 1) * (ni + mj - 2) ≤ (mj - 2) * (mj - 1) * (ni + mj - 1) :=
+        Nat.mul_le_mul_left ((mj - 2) * (mj - 1)) (by omega)
+      omega
+
+/-- Theorem 17 (Universal Multi-Level Large-Tail Theorem — Cross-Level Weighted-Excess):
+    For all `s ≥ 1, n1 ≥ 2, mt ≥ max (2 * s) (n1 + 1)`, `ni ≥ 2, mj ≥ mt`, `D = ni + mj - 2`
+    with `D + 1 ≥ n1 + mt - 1` and `α = min (ni - 1) (mj - 1)`:
+    - `D - n1 ≥ 2 * (s - 1)`,
+    - `n1 - 1 ≤ (D - n1) * α`,
+    - `2 * (s - 1) * (D + 1) ≤ (D - n1) * (D + 1)`,
+    - `2 * s * (D + 1) ≤ D * (D + 1)`. -/
+theorem thm17_cross_level_large_tail_bound (s n1 mt ni mj : Nat)
+    (hs : s ≥ 1) (hn1 : n1 ≥ 2) (hmt1 : mt ≥ 2 * s) (hmt2 : mt ≥ n1 + 1)
+    (hni : ni ≥ 2) (hmj : mj ≥ mt) (hD : ni + mj - 1 ≥ n1 + mt - 1) :
+    let D := ni + mj - 2
+    let α := min (ni - 1) (mj - 1)
+    D - n1 ≥ 2 * (s - 1) ∧
+    n1 - 1 ≤ (D - n1) * α ∧
+    2 * (s - 1) * (D + 1) ≤ (D - n1) * (D + 1) ∧
+    2 * s * (D + 1) ≤ D * (D + 1) := by
+  dsimp only
+  have h1 : ni + mj - 2 - n1 ≥ mt - 2 := by omega
+  have h2 : ni + mj - 2 - n1 ≥ 2 * (s - 1) := by omega
+  have h3 : n1 - 1 ≤ ni + mj - 2 - n1 := by omega
+  have hα : min (ni - 1) (mj - 1) ≥ 1 := Nat.le_min.mpr ⟨by omega, by omega⟩
+  have h4 : (ni + mj - 2 - n1) * 1 ≤ (ni + mj - 2 - n1) * min (ni - 1) (mj - 1) :=
+    Nat.mul_le_mul_left _ hα
+  have h5 : 2 * (s - 1) * (ni + mj - 1) ≤ (ni + mj - 2 - n1) * (ni + mj - 1) :=
+    Nat.mul_le_mul_right (ni + mj - 1) h2
+  have h6 : 2 * s * (ni + mj - 1) ≤ (ni + mj - 2) * (ni + mj - 1) :=
+    Nat.mul_le_mul_right (ni + mj - 1) (by omega)
+  refine ⟨h2, by omega, by grind, by grind⟩
+
+/-- Theorem 17b (Universal Multi-Level Large-Tail Theorem — Branch 2 Quadratic Tail `#453`):
+    For all `s ≥ 1, ns ≥ 2, mt ≥ 2 * s, ni ≥ ns, mj ≥ mt` with `D = ni + mj - 2`,
+    `D + 1 ≥ n1 + mt - 1`, and `n1 ≤ (mt - 2) * min (ns - 1) (mt - 1) + 1`,
+    we have `n1 - 1 ≤ (D - n1) * min (ni - 1) (mj - 1)` and `2 * (s - 1) * (D + 1) ≤ (D - n1) * (D + 1)`. -/
+theorem thm17b_cross_level_quadratic_tail_bound (s n1 ns mt ni mj : Nat)
+    (hs : s ≥ 1) (_hns : ns ≥ 2) (hmt : mt ≥ 2 * s) (hni : ni ≥ ns) (hmj : mj ≥ mt)
+    (hD : ni + mj - 1 ≥ n1 + mt - 1)
+    (hquad : n1 ≤ (mt - 2) * min (ns - 1) (mt - 1) + 1) :
+    let D := ni + mj - 2
+    let α := min (ni - 1) (mj - 1)
+    n1 - 1 ≤ (D - n1) * α ∧ 2 * (s - 1) * (D + 1) ≤ (D - n1) * (D + 1) := by
+  dsimp only
+  have h1 : mt - 2 ≤ ni + mj - 2 - n1 := by omega
+  have h2 : min (ns - 1) (mt - 1) ≤ min (ni - 1) (mj - 1) :=
+    Nat.le_min.mpr ⟨Nat.le_trans (Nat.min_le_left _ _) (by omega),
+                    Nat.le_trans (Nat.min_le_right _ _) (by omega)⟩
+  have h3 : (mt - 2) * min (ns - 1) (mt - 1) ≤ (ni + mj - 2 - n1) * min (ni - 1) (mj - 1) :=
+    Nat.mul_le_mul h1 h2
+  have h4 : 2 * (s - 1) * (ni + mj - 1) ≤ (ni + mj - 2 - n1) * (ni + mj - 1) :=
+    Nat.mul_le_mul_right (ni + mj - 1) (by omega)
+  exact ⟨by omega, by grind⟩
+
+/-- Theorem 18 (Arbitrary Multi-Level `F1` vs Regular Star Forest `t K_{1, m}` for `m ≥ 2s + 1`):
+    Certifies that `#406`'s Red-Boundary Weighted-Excess strictly beats `(s - 1) * (D + 1)`
+    with zero upper bound on `n1`. -/
+theorem thm18_multilevel_vs_regular_star_forest (s n1 m : Nat)
+    (hs : s ≥ 1) (_hn1 : n1 ≥ 2) (hm : m ≥ 2 * s + 1) :
+    let D := n1 + m - 2
+    2 * (s - 1) * (D + 1) + 2 ≤ (m - 3) * D + (m - 1) := by
+  dsimp only
+  have h1 : 2 * (s - 1) * (n1 + m - 2) ≤ (m - 3) * (n1 + m - 2) :=
+    Nat.mul_le_mul_right (n1 + m - 2) (by omega)
+  have h2 : 2 * (s - 1) * (n1 + m - 2 + 1) = 2 * (s - 1) * (n1 + m - 2) + 2 * (s - 1) := by
+    rw [Nat.mul_add, Nat.mul_one]
+  omega
+
 end Erdos561
 
 #print axioms Erdos561.peeling_pigeonhole
@@ -1285,3 +1583,14 @@ end Erdos561
 #print axioms Erdos561.thm10_even_D_r_step_sharpening
 #print axioms Erdos561.thm10_K11_deletion_drop_bound
 #print axioms Erdos561.thm11_s4_t4_infinity_bounds
+#print axioms Erdos561.thm12_iterated_matching_peeling_bound
+#print axioms Erdos561.thm12_dual_conjugate_sum_bound
+#print axioms Erdos561.thm13_konig_vertex_cover_bound
+#print axioms Erdos561.thm14_single_spike_all_ge3_exact
+#print axioms Erdos561.thm15_two_level_regime1_exact
+#print axioms Erdos561.thm15_two_level_regime2_excess
+#print axioms Erdos561.thm15_equal_head_two_level_patches
+#print axioms Erdos561.thm16_quadratic_range_weighted_excess
+#print axioms Erdos561.thm17_cross_level_large_tail_bound
+#print axioms Erdos561.thm17b_cross_level_quadratic_tail_bound
+#print axioms Erdos561.thm18_multilevel_vs_regular_star_forest
