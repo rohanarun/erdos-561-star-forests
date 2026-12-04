@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+title: "Size Ramsey Numbers of Star Forests: All-Even, All-Odd, and Shifted Petersen-Good Families (Erdős Problem #561)"
+message: "If you use this work, please cite it using the metadata below."
+type: article
+authors:
+  - family-names: Arun
+    given-names: Rohan
+date-released: "2026-12-04"
+version: "1.0.0"
+keywords:
+  - Erdős Problem #561
+  - size Ramsey number
+  - star forests
+  - Tutte-Berge formula
+  - graph coloring
+license: CC-BY-4.0

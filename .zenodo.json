@@ -1,0 +1,20 @@
+{
+  "title": "Size Ramsey Numbers of Star Forests: All-Even, All-Odd, and Shifted Petersen-Good Families (Erdős Problem #561)",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "We prove four self-contained theorems establishing the exact Burr-Erdős-Faudree-Rousseau-Schelp size Ramsey formula r^(F1, F2) = L(F1, F2) (Erdős Problem #561) for major new infinite families: (1) 100% of All-Even vs All-Even star forests for all s, t >= 1, (2) All-Odd vs All-Even whenever n_s >= 3 or s <= (m_t - 1)t + 1, (3) a general Shifted Petersen-Good criterion (also giving a 10-line proof of all-odd vs all-odd), and (4) unconditional mixed-parity a K_{1,2} U p K_{1,1} vs b K_{1,2} for all a, p >= 0, b >= 1. Includes independent Python and C++ constructive verifiers.",
+  "creators": [
+    {
+      "name": "Arun, Rohan"
+    }
+  ],
+  "keywords": [
+    "Erdős Problem #561",
+    "size Ramsey numbers",
+    "star forests",
+    "extremal graph theory",
+    "Tutte-Berge formula"
+  ],
+  "license": "CC-BY-4.0",
+  "access_right": "open"
+}
