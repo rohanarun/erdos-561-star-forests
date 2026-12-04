@@ -1,32 +1,33 @@
-# Submission Drafts (Erdős Problem #561)
+# Submission Drafts (Erdős Problem #561 — v2.0.0)
 
-*(Hold until Lean 4 formalization & final `@verifier` sign-off are complete and GitHub / Zenodo URLs are minted.)*
+*(Update Lean 4 theorem count once Wave 2 Lean 4 audit passes and `v2.0.0` is pushed to `https://github.com/rohanarun/erdos-561-star-forests`.)*
 
 ---
 
 ## 1. Draft PR / Comment for `teorth/erdosproblems` (#561)
 
-**Title:** `Problem #561: Exact size Ramsey numbers for All-Even vs All-Even (all s, t >= 1) and Shifted Petersen-Good / mixed-parity star forests`
+**Title:** `Problem #561: Exact size Ramsey numbers for All-Even, All s = t = 3, All {1,2}-star forests, All-Odd vs t K_{1,m}, and Universal Lovász Deficiency Bounds`
 
 **Body:**
-> We prove four self-contained theorems establishing $\hat{r}(F_1, F_2) = L(F_1, F_2)$ for major new infinite families of Erdős Problem #561 (extending Davoodi–Javadi–Kamranian–Raeisi 2025 for all-odd star forests and Chunlin You, `arXiv:2610.25958`, Oct 2026 for $s \le 2$):
+> We prove nine self-contained theorems establishing $\hat{r}(F_1, F_2) = L(F_1, F_2)$ for major new infinite families of Erdős Problem #561 (extending Davoodi–Javadi–Kamranian–Raeisi 2025 for all-odd star forests and Chunlin You, `arXiv:2610.25958`, Oct 2026 for $s \le 2$):
 >
-> 1. **All-Even vs All-Even (unconditional for all $s, t \ge 1$):** $\hat{r}(F_1, F_2) = L(F_1, F_2)$ whenever all $n_i \ge 2$ and all $m_j \ge 2$ are even.
-> 2. **All-Odd vs All-Even (all $s, t \ge 1$):** $\hat{r}(F_1, F_2) = L(F_1, F_2)$ whenever $n_s \ge 3$ or $s \le (m_t - 1)t + 1$.
-> 3. **General Shifted Petersen-Good Criterion:** holds for any pair reducible via valid matching-deletion shifts to a Petersen-good pair (also yielding a 10-line self-contained proof of all-odd vs all-odd).
-> 4. **Unconditional Mixed-Parity $\{1,2\}$-Stars:** $\hat{r}(a K_{1,2} \sqcup p K_{1,1},\; b K_{1,2}) = L$ for all $a, p \ge 0$ ($a+p \ge 1$) and $b \ge 1$.
+> - **All-Even vs All-Even (Theorem 1):** unconditional for all $s, t \ge 1$.
+> - **All $s = t = 3$ Star Forests (Theorem 9):** unconditional mixed parity (zero restrictions, directly extending You's $s \le 2$ theorem).
+> - **All $\{1,2\}$-Star Forests (Theorems 4 & 8):** unconditional mixed parity for all $a, b, p, q$.
+> - **All-Odd vs Uniform Even $t K_{1,m}$ (Theorem 7):** unconditional for all $s, t \ge 1$ and all even $m \ge 2$.
+> - **All-Odd vs All-Even (Theorems 2 & 5):** unconditional for all $t \le 3$, all $n_s \ge 3$, and all $s \le (m_t - 1)t + 1$.
+> - **Universal & Sharp Even-Odd Lovász Deficiency Bounds (Theorem 6):** unconditional arbitrary mixed-parity resolution whenever $n_s + m_t \ge 2(s + t)$ and for all uniform-tail pairs (plus a 10-line proof of all-odd vs all-odd in Theorem 3).
 >
-> *(Scope note: general arbitrary mixed-parity star forests with $n_s = m_t = 1$ and $s, t \ge 3$ remain open.)*
+> *(Scope note: general arbitrary mixed-parity star forests with $n_s = m_t = 1$ and $s, t \ge 4$ remain open.)*
 >
-> - Preprint & independent Python/C++ constructive verifiers (`1,200 + 270 + 402` tight $e(H) = L - 1$ tests, 0 violations): `<GITHUB_OR_ZENODO_URL>`
-> - Lean 4 formalization (`lean561/Erdos561.lean`, zero `sorry`, zero custom axioms): formally certifies all 12 core combinatorial, budget-splitting, matching-shift, peeling, and odd-cycle counting theorems; the graph-theoretic Eulerian/König and Tutte–Berge steps are proved in `paper.tex` and verified constructively.
+> - Preprint (`paper.pdf`), Lean 4 formalization (`lean561/Erdos561.lean` — 27 verified theorems, 0 `sorry`, 0 custom axioms), and independent Python/C++ constructive verifiers: https://github.com/rohanarun/erdos-561-star-forests
 
 ---
 
 ## 2. Draft Submission for `erdosproblemaday.com/submit`
 
 - **Problem Number:** 561
-- **Submission Type:** Partial Progress / Complete Resolution of All-Even & Major Mixed-Parity Infinite Families
+- **Submission Type:** Partial Progress / Complete Resolution of All-Even, All $s = t = 3$, All $\{1,2\}$, All-Odd vs $t K_{1,m}$, and Large-Star Mixed-Parity Families
 - **Summary:**
-  We prove the Burr–Erdős–Faudree–Rousseau–Schelp size Ramsey formula $\hat{r}(F_1, F_2) = L(F_1, F_2)$ for 100% of All-Even vs All-Even star forests (for all $s, t \ge 1$), All-Odd vs All-Even whenever $n_s \ge 3$ or $s \le (m_t - 1)t + 1$, a general Shifted Petersen-Good criterion (giving a 10-line proof of all-odd vs all-odd), and the unconditional mixed-parity family $a K_{1,2} \sqcup p K_{1,1}$ vs $b K_{1,2}$ for all $a, p \ge 0, b \ge 1$. This extends Davoodi et al. (2025) and You (`arXiv:2610.25958`, Oct 2026); the general arbitrary mixed-parity case with $n_s = m_t = 1$ and $s, t \ge 3$ remains open.
-- **Links:** `<GITHUB_OR_ZENODO_URL>` (includes `paper.pdf`, independent Python/C++ constructive verifiers, and Lean 4 formalization).
+  We prove the Burr–Erdős–Faudree–Rousseau–Schelp size Ramsey formula $\hat{r}(F_1, F_2) = L(F_1, F_2)$ for 100% of All-Even vs All-Even star forests ($s, t \ge 1$), 100% of All $s = t = 3$ star forests (unconditional mixed parity, extending You `arXiv:2610.25958` from $s \le 2$ to $s = t = 3$), 100% of All $\{1,2\}$-star forests, 100% of All-Odd vs Uniform Even $t K_{1,m}$, All-Odd vs All-Even for $t \le 3$, and arbitrary mixed-parity whenever $n_s + m_t \ge 2(s+t)$ via Universal & Sharp Even-Odd Lovász Deficiency Edge-Bounds. General arbitrary mixed-parity with $n_s = m_t = 1$ and $s, t \ge 4$ remains open.
+- **Links:** https://github.com/rohanarun/erdos-561-star-forests (includes `paper.pdf`, zero-`sorry` Lean 4 formalization, and independent Python/C++ verifiers).

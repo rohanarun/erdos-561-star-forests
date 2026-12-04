@@ -684,6 +684,384 @@ theorem thm4_red_star_bound (a b p eH m red_stars : Nat)
     red_stars ≤ a + p - 1 := by
   omega
 
+/-! ## Section 7: Wave 2 Theorem Suite (Theorems 5–9) -/
+
+/-- Sum of `n - 1` over a list of star sizes. -/
+def sumMinusOne (ns : List Nat) : Nat :=
+  (ns.map (· - 1)).sum
+
+/-- Sum of `⌊(n - 1) / 2⌋` (odd-leaf excess) over a list of star sizes. -/
+def sumOddLeaf (ns : List Nat) : Nat :=
+  (ns.map (fun n => (n - 1) / 2)).sum
+
+/-- Helper: `2 * sumOddLeaf ns <= sumMinusOne ns`. -/
+theorem two_mul_sumOddLeaf_le (ns : List Nat) :
+    2 * sumOddLeaf ns ≤ sumMinusOne ns := by
+  induction ns with
+  | nil => simp [sumOddLeaf, sumMinusOne]
+  | cons n rest ih =>
+    simp only [sumOddLeaf, sumMinusOne, List.map_cons, List.sum_cons] at *
+    omega
+
+/-- Theorem 5 (Odd-Leaf Tutte–Berge, whole red component):
+    If `2 * |J_i| + ∑_{j ∈ J_i} (n_j - 1) <= 2 * c_i + 1`, then
+    `|J_i| + ∑_{j ∈ J_i} ⌊(n_j - 1) / 2⌋ <= c_i`. -/
+theorem thm5_component_red_bound (ns : List Nat) (c : Nat)
+    (h : 2 * ns.length + sumMinusOne ns ≤ 2 * c + 1) :
+    ns.length + sumOddLeaf ns ≤ c := by
+  have h2 := two_mul_sumOddLeaf_le ns
+  omega
+
+/-- Theorem 5 (Odd-Leaf Tutte–Berge, split component `C* - Y`):
+    If `2 * |J*| + ∑_{j ∈ J*} (n_j - 1) <= 2 * r* + b* + 1`, then
+    `|J*| + ∑_{j ∈ J*} ⌊(n_j - 1) / 2⌋ <= r* + (b* + 1) / 2`. -/
+theorem thm5_split_component_red_bound (ns : List Nat) (r_star b_star : Nat)
+    (h : 2 * ns.length + sumMinusOne ns ≤ 2 * r_star + b_star + 1) :
+    ns.length + sumOddLeaf ns ≤ r_star + (b_star + 1) / 2 := by
+  have h2 := two_mul_sumOddLeaf_le ns
+  omega
+
+/-- Theorem 5 (Odd-Leaf Tutte–Berge contradiction):
+    When `b* <= t - 1` and `∑ ⌊(n_j - 1) / 2⌋ >= ⌊t / 2⌋`, a red `F1` is impossible
+    since `s + ∑ ⌊(n_j - 1) / 2⌋ <= (s - 1) + ⌊(b* + 1) / 2⌋` yields a contradiction. -/
+theorem thm5_odd_leaf_contradiction (s t b_star odd_leaf_sum : Nat)
+    (hs : s ≥ 1) (ht : t ≥ 1)
+    (hb : b_star ≤ t - 1)
+    (hleaf : odd_leaf_sum ≥ t / 2)
+    (hsum : s + odd_leaf_sum ≤ (s - 1) + (b_star + 1) / 2) :
+    False := by
+  omega
+
+/-- Theorem 6 helper: for `1 <= n <= D`, `n * (D + 1 - n) >= D`. -/
+theorem prod_ge_D_of_range (n D : Nat) (hn1 : n ≥ 1) (hnD : n ≤ D) :
+    n * (D + 1 - n) ≥ D := by
+  have h1 : (n - 1) * (D - n) ≥ 0 := Nat.zero_le _
+  have h2 : n * (D + 1 - n) = D + (n - 1) * (D - n) := by
+    have hmul1 : (n - 1) * (D - n) + (D - n) = n * (D - n) := by
+      have : (n - 1) + 1 = n := by omega
+      calc (n - 1) * (D - n) + (D - n)
+          = (n - 1) * (D - n) + 1 * (D - n) := by rw [Nat.one_mul]
+        _ = ((n - 1) + 1) * (D - n) := by rw [← Nat.add_mul]
+        _ = n * (D - n) := by rw [this]
+    have hmul2 : n * (D + 1 - n) = n * (D - n) + n := by
+      have : D + 1 - n = (D - n) + 1 := by omega
+      rw [this, Nat.mul_succ]
+    omega
+  omega
+
+/-- Theorem 6 (Lovász component order bound):
+    If a simple component of `G - (S ∪ T)` has `n >= 1` vertices all of degree `D`,
+    `k < D` boundary edges, and `n * D = 2 * e + k` with `2 * e <= n * (n - 1)`,
+    then `n >= D + 1`. -/
+theorem lovasz_component_order_bound (n D e k : Nat)
+    (hn : n ≥ 1) (hk : k < D)
+    (hdeg : n * D = 2 * e + k)
+    (hsimple : 2 * e ≤ n * (n - 1)) :
+    n ≥ D + 1 := by
+  cases Nat.lt_or_ge n (D + 1) with
+  | inr hge => exact hge
+  | inl hlt =>
+    have hnD : n ≤ D := by omega
+    have hprod := prod_ge_D_of_range n D hn hnD
+    have hmul : n * (D + 1 - n) + n * (n - 1) = n * D := by
+      rw [← Nat.mul_add]
+      have : (D + 1 - n) + (n - 1) = D := by omega
+      rw [this]
+    omega
+
+/-- Theorem 6 (Universal Lovász component edge bound):
+    Every obstructing component with `n >= D + 1` and `n * D = 2 * e + k` satisfies
+    `2 * (e + k) >= D * (D + 1)`. -/
+theorem lovasz_component_edge_bound (n D e k : Nat)
+    (hn : n ≥ D + 1) (hdeg : n * D = 2 * e + k) :
+    2 * (e + k) ≥ D * (D + 1) := by
+  have h1 : (D + 1) * D ≤ n * D := Nat.mul_le_mul_right D hn
+  have h2 : D * (D + 1) = (D + 1) * D := Nat.mul_comm D (D + 1)
+  omega
+
+/-- Theorem 6 (Sharp Even-Odd Lovász component bound):
+    When `D` is odd, `k >= 1` is odd, `k < D`, and `n * D = 2 * e + k` with `2 * e <= n * (n - 1)`,
+    we have `n >= D + 2` and `2 * (e + k) >= (D + 1) * (D + 1)`. -/
+theorem lovasz_even_odd_component_bound (n D e k : Nat)
+    (hn : n ≥ 1) (hD_odd : D % 2 = 1) (hk_odd : k % 2 = 1) (hk : k < D)
+    (hdeg : n * D = 2 * e + k)
+    (hsimple : 2 * e ≤ n * (n - 1)) :
+    n ≥ D + 2 ∧ 2 * (e + k) ≥ (D + 1) * (D + 1) := by
+  have hn1 : n ≥ D + 1 := lovasz_component_order_bound n D e k hn hk hdeg hsimple
+  have hn_odd : n % 2 = 1 := by
+    have hmod : (n * D) % 2 = (2 * e + k) % 2 := by rw [hdeg]
+    rw [Nat.mul_mod, hD_odd] at hmod
+    omega
+  have hn2 : n ≥ D + 2 := by omega
+  have h1 : (D + 2) * D ≤ n * D := Nat.mul_le_mul_right D hn2
+  have h2 : (D + 1) * (D + 1) = (D + 2) * D + 1 := by
+    rw [Nat.mul_succ, Nat.succ_mul, Nat.succ_mul]
+    have hcomm : (D + 1) * D = D * (D + 1) := Nat.mul_comm (D + 1) D
+    have hmul : D * (D + 1) = D * D + D := Nat.mul_succ D D
+    omega
+  have hk1 : k ≥ 1 := by omega
+  exact ⟨hn2, by omega⟩
+
+/-- Theorem 6 (Sharp Even-Odd Lovász ceiling aggregation):
+    If `r` disjoint components each satisfy `2 * e_i >= (D + 1)^2` (so `2 * E >= r * (D + 1)^2`)
+    and `D * d <= alpha * r` (`alpha >= 1`), then
+    `2 * E >= ((D * d + alpha - 1) / alpha) * (D + 1)^2` and `2 * alpha * E >= D * (D + 1)^2 * d`. -/
+theorem lovasz_even_odd_ceiling_bound (E r D alpha d : Nat)
+    (halpha : alpha ≥ 1)
+    (hE : 2 * E ≥ r * ((D + 1) * (D + 1)))
+    (hr : D * d ≤ alpha * r) :
+    2 * E ≥ ((D * d + alpha - 1) / alpha) * ((D + 1) * (D + 1)) ∧
+    2 * alpha * E ≥ D * ((D + 1) * (D + 1)) * d := by
+  have hceil : (D * d + alpha - 1) / alpha ≤ r := by
+    have hle : D * d + alpha - 1 < (r + 1) * alpha := by
+      have hmul : (r + 1) * alpha = r * alpha + alpha := Nat.succ_mul r alpha
+      have hcomm : alpha * r = r * alpha := Nat.mul_comm alpha r
+      omega
+    exact Nat.lt_succ_iff.mp ((Nat.div_lt_iff_lt_mul (by omega)).mpr hle)
+  have hbound1 : ((D * d + alpha - 1) / alpha) * ((D + 1) * (D + 1)) ≤ 2 * E :=
+    Nat.le_trans (Nat.mul_le_mul_right ((D + 1) * (D + 1)) hceil) hE
+  have hbound2 : D * ((D + 1) * (D + 1)) * d ≤ 2 * alpha * E := by
+    have h1 : alpha * (2 * E) ≥ alpha * (r * ((D + 1) * (D + 1))) := Nat.mul_le_mul_left alpha hE
+    have h2 : alpha * (r * ((D + 1) * (D + 1))) = (alpha * r) * ((D + 1) * (D + 1)) :=
+      (Nat.mul_assoc alpha r ((D + 1) * (D + 1))).symm
+    have h3 : (D * d) * ((D + 1) * (D + 1)) ≤ (alpha * r) * ((D + 1) * (D + 1)) :=
+      Nat.mul_le_mul_right ((D + 1) * (D + 1)) hr
+    have h4 : D * ((D + 1) * (D + 1)) * d = (D * d) * ((D + 1) * (D + 1)) := by
+      rw [Nat.mul_right_comm D ((D + 1) * (D + 1)) d]
+    have h5 : 2 * alpha * E = alpha * (2 * E) := by
+      rw [Nat.mul_comm 2 alpha, Nat.mul_assoc]
+    omega
+  exact ⟨hbound1, hbound2⟩
+
+/-- Theorem 6 (Defect-Shifting 1-step invariant):
+    If `dRu + dBu <= alpha + beta` and `dBu >= beta + 1`, flipping a blue edge `uv` to red:
+    (1) creates 0 red defect at `u` (`dRu + 1 <= alpha`),
+    (2) strictly decreases blue defect at `u` by 1,
+    (3) does not increase total deficiency across `{u, v}`. -/
+theorem defect_shifting_step (alpha beta dRu dBu dRv dBv : Nat)
+    (hdeg : dRu + dBu ≤ alpha + beta)
+    (hviol : dBu ≥ beta + 1) :
+    dRu + 1 ≤ alpha ∧
+    ((dBu - 1) - beta) + 1 = dBu - beta ∧
+    ((dRu + 1) - alpha) + ((dBu - 1) - beta) + ((dRv + 1) - alpha) + ((dBv - 1) - beta) ≤
+      (dRu - alpha) + (dBu - beta) + (dRv - alpha) + (dBv - beta) := by
+  omega
+
+/-- Theorem 6 Corollary (Large-Star Mixed-Parity Zero Deficiency):
+    When `n_s + m_t >= 2 * (s + t)` (`s, t >= 1`), for any peeling index `k` with `2 <= k <= s + t`
+    and `D >= n_s + m_t - 2`, any remaining graph with `eG < (s + t - k + 1) * (D + 1)` satisfies
+    `2 * eG < D * (D + 1)`, forcing Lovász deficiency `d(G) = 0`. -/
+theorem large_star_zero_deficiency (s t k D eG ns mt : Nat)
+    (hs : s ≥ 1) (ht : t ≥ 1) (hk2 : k ≥ 2) (hkst : k ≤ s + t)
+    (hlarge : ns + mt ≥ 2 * (s + t))
+    (hD : D ≥ ns + mt - 2)
+    (heG : eG < (s + t - k + 1) * (D + 1)) :
+    2 * eG < D * (D + 1) := by
+  have h1 : 2 * (s + t - k + 1) ≤ D := by omega
+  have h2 : 2 * ((s + t - k + 1) * (D + 1)) = (2 * (s + t - k + 1)) * (D + 1) :=
+    (Nat.mul_assoc 2 (s + t - k + 1) (D + 1)).symm
+  have h3 : (2 * (s + t - k + 1)) * (D + 1) ≤ D * (D + 1) :=
+    Nat.mul_le_mul_right (D + 1) h1
+  omega
+
+/-- Theorem 7 (Patched matching-component bound, Sub-subcase B2):
+    For any odd component of order `v` (`v % 2 = 1`) and any matching with `a` internal edges
+    and `b` boundary edges (`2 * a + b <= v`), we have `a + b <= (v - 1) / 2 + b` unconditionally. -/
+theorem thm7_matching_component_bound (v a b : Nat)
+    (hv_odd : v % 2 = 1) (hmatch : 2 * a + b ≤ v) :
+    a + b ≤ (v - 1) / 2 + b := by
+  omega
+
+/-- Theorem 7 (Patched `m = 2` excess bound):
+    - At `n1 = 3`: if `2 * q_big >= 3 * d` and `d >= t`, then `2 * q_big + 2 * d >= 5 * t`.
+    - For `n1 >= 5`: if `q_big >= d` and `d >= t`, then
+      `((n1 - 2) * (n1 + 2) - 1) * q_big + 4 * d >= 2 * (n1 + 2) * t`. -/
+theorem thm7_m2_excess_bound_3 (q_big d t : Nat)
+    (hq : 2 * q_big ≥ 3 * d) (hd : d ≥ t) :
+    2 * q_big + 2 * d ≥ 5 * t := by
+  omega
+
+theorem thm7_m2_excess_bound_ge5 (n1 q_big d t : Nat)
+    (hn1 : n1 ≥ 5) (hq : q_big ≥ d) (hd : d ≥ t) :
+    ((n1 - 2) * (n1 + 2) - 1) * q_big + 4 * d ≥ 2 * (n1 + 2) * t := by
+  have hcoef : (n1 - 2) * (n1 + 2) - 1 ≥ 2 * (n1 + 2) := by
+    have h1 : 3 * (n1 + 2) ≤ (n1 - 2) * (n1 + 2) := Nat.mul_le_mul_right (n1 + 2) (by omega)
+    omega
+  have h1 : 2 * (n1 + 2) * t ≤ 2 * (n1 + 2) * q_big :=
+    Nat.mul_le_mul_left (2 * (n1 + 2)) (Nat.le_trans hd hq)
+  have h2 : 2 * (n1 + 2) * q_big ≤ ((n1 - 2) * (n1 + 2) - 1) * q_big :=
+    Nat.mul_le_mul_right q_big hcoef
+  omega
+
+/-- Helper: diagonal max for Theorem 8 (`a K_{1,2} ⊔ p K_{1,1}` vs `b K_{1,2} ⊔ q K_{1,1}` with `p >= q`). -/
+theorem thm8_diagMax (a b p q k : Nat) (ha : a ≥ 1) (hb : b ≥ 1) (hpq : p ≥ q)
+    (hk : k < a + p + b + q - 1) :
+    diagMax (List.replicate a 2 ++ List.replicate p 1)
+            (List.replicate b 2 ++ List.replicate q 1) k =
+      if k < a + b - 1 then 3 else if k < a + b + p - 1 then 2 else 1 := by
+  unfold diagMax
+  let F1 := List.replicate a 2 ++ List.replicate p 1
+  let F2 := List.replicate b 2 ++ List.replicate q 1
+  change diagMaxAux F1 F2 k F1.length =
+    if k < a + b - 1 then 3 else if k < a + b + p - 1 then 2 else 1
+  have hlen1 : F1.length = a + p := by simp [F1]
+  have hlen2 : F2.length = b + q := by simp [F2]
+  by_cases h1 : k < a + b - 1
+  · simp only [h1, ↓reduceIte]
+    apply Nat.le_antisymm
+    · apply diagMaxAux_le_of_forall
+      intro i hi1 hi2 _
+      have hf1 : F1[i]'hi1 ≤ 2 := by
+        simp only [F1]
+        by_cases hia : i < a
+        · rw [List.getElem_append_left (by simp; omega)]; simp
+        · rw [List.getElem_append_right (by simp; omega)]; simp
+      have hf2 : F2[k - i]'hi2 ≤ 2 := by
+        simp only [F2]
+        by_cases hib : k - i < b
+        · rw [List.getElem_append_left (by simp; omega)]; simp
+        · rw [List.getElem_append_right (by simp; omega)]; simp
+      omega
+    · have hex : ∃ i, i < a ∧ k - i < b ∧ i ≤ k := by
+        by_cases hka : k < a
+        · exact ⟨k, hka, by omega, Nat.le_refl k⟩
+        · exact ⟨a - 1, by omega, by omega, by omega⟩
+      obtain ⟨i, hia, hib, hik⟩ := hex
+      have hi1 : i < F1.length := by omega
+      have hi2 : k - i < F2.length := by omega
+      have hle := le_diagMaxAux_of_mem (F1 := F1) (F2 := F2) (k := k) (m := F1.length) hi1 hi1 hi2 hik
+      have hf1 : F1[i]'hi1 = 2 := by
+        simp only [F1]; rw [List.getElem_append_left (by simp; omega)]; simp
+      have hf2 : F2[k - i]'hi2 = 2 := by
+        simp only [F2]; rw [List.getElem_append_left (by simp; omega)]; simp
+      omega
+  · simp only [h1, ↓reduceIte]
+    by_cases h2 : k < a + b + p - 1
+    · simp only [h2, ↓reduceIte]
+      apply Nat.le_antisymm
+      · apply diagMaxAux_le_of_forall
+        intro i hi1 hi2 hik
+        by_cases hia : i < a
+        · have hib : ¬ (k - i < b) := by omega
+          have hf1 : F1[i]'hi1 = 2 := by
+            simp only [F1]; rw [List.getElem_append_left (by simp; omega)]; simp
+          have hf2 : F2[k - i]'hi2 = 1 := by
+            simp only [F2]; rw [List.getElem_append_right (by simp; omega)]; simp
+          omega
+        · have hf1 : F1[i]'hi1 = 1 := by
+            simp only [F1]; rw [List.getElem_append_right (by simp; omega)]; simp
+          have hf2 : F2[k - i]'hi2 ≤ 2 := by
+            simp only [F2]
+            by_cases hib : k - i < b
+            · rw [List.getElem_append_left (by simp; omega)]; simp
+            · rw [List.getElem_append_right (by simp; omega)]; simp
+          omega
+      · let i0 := k - (b - 1)
+        have hi1 : i0 < F1.length := by omega
+        have hi2 : k - i0 < F2.length := by omega
+        have hle := le_diagMaxAux_of_mem (F1 := F1) (F2 := F2) (k := k) (m := F1.length) hi1 hi1 hi2 (by omega)
+        have hf1 : F1[i0]'hi1 ≥ 1 := by
+          simp only [F1]
+          by_cases hia : i0 < a
+          · rw [List.getElem_append_left (by simp; omega)]; simp
+          · rw [List.getElem_append_right (by simp; omega)]; simp
+        have hf2 : F2[k - i0]'hi2 = 2 := by
+          simp only [F2]; rw [List.getElem_append_left (by simp; omega)]; simp
+        omega
+    · simp only [h2, ↓reduceIte]
+      apply Nat.le_antisymm
+      · apply diagMaxAux_le_of_forall
+        intro i hi1 hi2 hik
+        have hia : ¬ (i < a) := by omega
+        have hib : ¬ (k - i < b) := by omega
+        have hf1 : F1[i]'hi1 = 1 := by
+          simp only [F1]; rw [List.getElem_append_right (by simp; omega)]; simp
+        have hf2 : F2[k - i]'hi2 = 1 := by
+          simp only [F2]; rw [List.getElem_append_right (by simp; omega)]; simp
+        omega
+      · let i0 := a + p - 1
+        have hi1 : i0 < F1.length := by omega
+        have hi2 : k - i0 < F2.length := by omega
+        have hle := le_diagMaxAux_of_mem (F1 := F1) (F2 := F2) (k := k) (m := F1.length) hi1 hi1 hi2 (by omega)
+        have hf1 : F1[i0]'hi1 = 1 := by
+          simp only [F1]; rw [List.getElem_append_right (by simp; omega)]; simp
+        have hf2 : F2[k - i0]'hi2 = 1 := by
+          simp only [F2]; rw [List.getElem_append_right (by simp; omega)]; simp
+        omega
+
+/-- Theorem 8 (Exact `L` formula for all `{1, 2}`-star forests, `a, b >= 1, p >= q`):
+    `L(a K_{1,2} ⊔ p K_{1,1}, b K_{1,2} ⊔ q K_{1,1}) = 3*(a + b - 1) + 2*p + q`. -/
+theorem thm8_L_formula (a b p q : Nat) (ha : a ≥ 1) (hb : b ≥ 1) (hpq : p ≥ q) :
+    L (List.replicate a 2 ++ List.replicate p 1)
+      (List.replicate b 2 ++ List.replicate q 1) =
+      3 * (a + b - 1) + 2 * p + q := by
+  unfold L
+  simp only [List.length_append, List.length_replicate]
+  have hlen : a + p + (b + q) - 1 = ((a + b - 1) + p) + q := by omega
+  rw [hlen]
+  have hcongr : sumRange (diagMax (List.replicate a 2 ++ List.replicate p 1)
+                                  (List.replicate b 2 ++ List.replicate q 1))
+                  (((a + b - 1) + p) + q) =
+                sumRange (fun k => if k < a + b - 1 then 3 else if k < a + b + p - 1 then 2 else 1)
+                  (((a + b - 1) + p) + q) :=
+    sumRange_congr (fun k hk => thm8_diagMax a b p q k ha hb hpq (by omega))
+  rw [hcongr, sumRange_split, sumRange_split]
+  have h1 : sumRange (fun k => if k < a + b - 1 then 3 else if k < a + b + p - 1 then 2 else 1)
+              (a + b - 1) = (a + b - 1) * 3 := by
+    rw [← sumRange_const]
+    exact sumRange_congr (fun k hk => by simp [hk])
+  have h2 : sumRange (fun k => if (a + b - 1) + k < a + b - 1 then 3
+                                else if (a + b - 1) + k < a + b + p - 1 then 2 else 1)
+              p = p * 2 := by
+    rw [← sumRange_const]
+    exact sumRange_congr (fun k hk => by
+      have ha1 : ¬ ((a + b - 1) + k < a + b - 1) := by omega
+      have ha2 : (a + b - 1) + k < a + b + p - 1 := by omega
+      simp [ha1, ha2])
+  have h3 : sumRange (fun k => if ((a + b - 1) + p) + k < a + b - 1 then 3
+                                else if ((a + b - 1) + p) + k < a + b + p - 1 then 2 else 1)
+              q = q * 1 := by
+    rw [← sumRange_const]
+    exact sumRange_congr (fun k _ => by
+      have ha1 : ¬ (((a + b - 1) + p) + k < a + b - 1) := by omega
+      have ha2 : ¬ (((a + b - 1) + p) + k < a + b + p - 1) := by omega
+      simp [ha1, ha2])
+  rw [h1, h2, h3]
+  omega
+
+/-- Theorem 8 (Subcase 3c matching & odd-path counting bound):
+    When `eH <= 3*(a + b - 1) + 2*p + q - 1`, `m >= a + b - 1`, and
+    `eH >= 2*(a + p) + 2*(b - 1) + m + w_odd`, we have:
+    (1) `w_odd <= q - 1`,
+    (2) `(eH - m + w_odd) / 2 <= (a + p - 1) + (b + q - 1)`, and
+    (3) if equality holds in (2), then `w_odd = q - 1`. -/
+theorem thm8_subcase3c_matching_bound (a b p q eH m w_odd : Nat)
+    (ha : a ≥ 1) (hb : b ≥ 1) (hq : q ≥ 1)
+    (he : eH ≤ 3 * (a + b - 1) + 2 * p + q - 1)
+    (hm : m ≥ a + b - 1)
+    (h3c : eH ≥ 2 * (a + p) + 2 * (b - 1) + m + w_odd) :
+    w_odd ≤ q - 1 ∧
+    (eH - m + w_odd) / 2 ≤ (a + p - 1) + (b + q - 1) ∧
+    ((eH - m + w_odd) / 2 = (a + p - 1) + (b + q - 1) → w_odd = q - 1) := by
+  omega
+
+/-- Theorem 9 (`s = t = 3` large-star Lovász thresholds):
+    Certifies the exact analytical thresholds reducing all `s = t = 3` pairs with `n3 = m3 = 1`
+    to `max(n1, m1) <= 6`:
+    - `k = 4`: `2 * (2 * D4 + 1) <= D4 * (D4 + 1)` for all `D4 >= 4`;
+    - `k = 3`: `2 * (3 * D3 + 4) <= D3 * (D3 + 1)` for all `D3 >= 7`;
+    - `k = 2`: `2 * (4 * D2 + 5) <= D2 * (D2 + 1)` for all `D2 >= 9`, and `2 * 33 < 8 * 9`. -/
+theorem thm9_s3_t3_large_star_thresholds (D4 D3 D2 : Nat)
+    (h4 : D4 ≥ 4) (h3 : D3 ≥ 7) (h2 : D2 ≥ 9) :
+    2 * (2 * D4 + 1) ≤ D4 * (D4 + 1) ∧
+    2 * (3 * D3 + 4) ≤ D3 * (D3 + 1) ∧
+    2 * (4 * D2 + 5) ≤ D2 * (D2 + 1) ∧
+    2 * 33 < 8 * 9 := by
+  have hd4 : 4 * (D4 + 1) ≤ D4 * (D4 + 1) := Nat.mul_le_mul_right (D4 + 1) h4
+  have hd3 : 7 * (D3 + 1) ≤ D3 * (D3 + 1) := Nat.mul_le_mul_right (D3 + 1) h3
+  have hd2 : 9 * (D2 + 1) ≤ D2 * (D2 + 1) := Nat.mul_le_mul_right (D2 + 1) h2
+  refine ⟨by omega, by omega, by omega, by omega⟩
+
 end Erdos561
 
 #print axioms Erdos561.peeling_pigeonhole
@@ -698,3 +1076,18 @@ end Erdos561
 #print axioms Erdos561.all_even_condition_holds
 #print axioms Erdos561.thm4_L_formula
 #print axioms Erdos561.thm4_red_star_bound
+#print axioms Erdos561.thm5_component_red_bound
+#print axioms Erdos561.thm5_split_component_red_bound
+#print axioms Erdos561.thm5_odd_leaf_contradiction
+#print axioms Erdos561.lovasz_component_order_bound
+#print axioms Erdos561.lovasz_component_edge_bound
+#print axioms Erdos561.lovasz_even_odd_component_bound
+#print axioms Erdos561.lovasz_even_odd_ceiling_bound
+#print axioms Erdos561.defect_shifting_step
+#print axioms Erdos561.large_star_zero_deficiency
+#print axioms Erdos561.thm7_matching_component_bound
+#print axioms Erdos561.thm7_m2_excess_bound_3
+#print axioms Erdos561.thm7_m2_excess_bound_ge5
+#print axioms Erdos561.thm8_L_formula
+#print axioms Erdos561.thm8_subcase3c_matching_bound
+#print axioms Erdos561.thm9_s3_t3_large_star_thresholds
